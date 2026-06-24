@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Serviços · Ipanema Beauty Bar · Sausalito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<style>
+  :root{
+    --ink:#14110f;--ink-soft:#4a4540;--ink-faint:#8a837b;
+    --paper:#f5f2ec;--paper-2:#ece6dc;--paper-3:#e3dccf;--white:#ffffff;
+    --line:rgba(20,17,15,.16);--line-soft:rgba(20,17,15,.09);--line-light:rgba(255,255,255,.28);
+    --serif:"Cormorant Garamond",Georgia,serif;
+    --sans:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --ease:cubic-bezier(.22,.61,.36,1);--gutter:clamp(22px,6vw,96px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  body.preloading{overflow:hidden;height:100vh;}
+  img{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--ink);color:var(--paper);}
+
+  .eyebrow{font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--ink-faint);}
+  .eyebrow.on-dark{color:rgba(255,255,255,.72);}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:400;line-height:1.04;letter-spacing:-.01em;}
+  .display{font-size:clamp(38px,7vw,96px);font-weight:300;}
+  .h-xl{font-size:clamp(34px,5.2vw,72px);}
+  .h-lg{font-size:clamp(28px,4vw,52px);}
+  .h-md{font-size:clamp(24px,3vw,38px);}
+  .lede{font-size:clamp(16px,1.5vw,20px);color:var(--ink-soft);font-weight:300;line-height:1.75;}
+  .body-text{font-size:16.5px;color:var(--ink-soft);font-weight:300;line-height:1.85;}
+  .body-text+.body-text{margin-top:1.1em;}
+  .italic{font-style:italic;font-family:var(--serif);}
+  .micro{font-size:12.5px;color:var(--ink-faint);font-style:italic;font-family:var(--serif);}
+
+  .btn{display:inline-flex;align-items:center;gap:.7em;font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:1.15em 2.1em;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:all .5s var(--ease);border-radius:1px;}
+  .btn:hover{background:transparent;color:var(--ink);}
+  .btn--ghost{background:transparent;color:var(--ink);}
+  .btn--ghost:hover{background:var(--ink);color:var(--paper);}
+  .btn--outline-light{background:transparent;color:var(--paper);border-color:rgba(255,255,255,.5);}
+  .btn--outline-light:hover{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+  .link-arrow{display:inline-flex;align-items:center;gap:.85em;font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:var(--ink);padding-bottom:.45em;border-bottom:1px solid var(--line);transition:all .45s var(--ease);}
+  .link-arrow .ar{transition:transform .45s var(--ease);display:inline-block;}
+  .link-arrow:hover{border-color:var(--ink);}
+  .link-arrow:hover .ar{transform:translateX(6px);}
+  .link-arrow.on-dark{color:var(--paper);border-color:var(--line-light);}
+  .link-arrow.on-dark:hover{border-color:var(--paper);}
+
+  section{position:relative;}
+  .wrap{padding-left:var(--gutter);padding-right:var(--gutter);}
+  .pad-y{padding-top:clamp(72px,11vw,140px);padding-bottom:clamp(72px,11vw,140px);}
+  .pad-y-sm{padding-top:clamp(52px,7vw,96px);padding-bottom:clamp(52px,7vw,96px);}
+  .sec-head{max-width:760px;}
+  .sec-head.center{margin:0 auto;text-align:center;}
+  .sec-head .eyebrow{display:block;margin-bottom:24px;}
+  .sec-head .lede{margin-top:26px;}
+
+  /* Preloader */
+  .preloader{position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0c0c0c 0%,#7a7a7a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1.05s var(--ease);}
+  .preloader.done{transform:translateY(-101%);}
+  .pre-mark{width:min(46vw,320px);opacity:0;transform:translateY(14px);animation:preIn 1s var(--ease) .1s forwards;}
+  .pre-sub{margin-top:6px;font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.55);opacity:0;animation:preIn 1s var(--ease) .4s forwards;}
+  .pre-track{margin-top:30px;width:140px;height:1px;background:rgba(255,255,255,.18);position:relative;overflow:hidden;opacity:0;animation:preIn .6s var(--ease) .4s forwards;}
+  .pre-track::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.85);transform:scaleX(0);transform-origin:left;animation:preBar 1.2s var(--ease) .4s forwards;}
+  @keyframes preIn{to{opacity:1;transform:translateY(0);}}
+  @keyframes preBar{to{transform:scaleX(1);}}
+
+  /* Header */
+  .site-header{position:fixed;top:0;left:0;right:0;z-index:90;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);height:88px;color:var(--paper);transition:background .5s var(--ease),color .5s var(--ease),height .5s var(--ease),border-color .5s var(--ease);border-bottom:1px solid transparent;}
+  .site-header[data-solid="true"]{background:var(--paper);color:var(--ink);height:72px;border-bottom:1px solid var(--line-soft);}
+  .nav-left{display:flex;gap:34px;align-items:center;}
+  .nav-link{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;position:relative;padding:4px 0;opacity:.92;transition:opacity .3s;white-space:nowrap;}
+  .nav-link::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:currentColor;transition:width .4s var(--ease);}
+  .nav-link:hover,.nav-link.active{opacity:1;}
+  .nav-link.active::after,.nav-link:hover::after{width:100%;}
+  .brand{justify-self:center;text-align:center;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .brand-logo{height:38px;width:auto;display:block;transition:filter .5s var(--ease);}
+  .site-header[data-solid="true"] .brand-logo{filter:brightness(0);}
+  .nav-right{justify-self:end;display:flex;align-items:center;gap:20px;}
+  .nav-cta{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:400;border:1px solid currentColor;padding:.75em 1.5em;border-radius:1px;transition:background .4s var(--ease),color .4s var(--ease);}
+  .site-header[data-solid="true"] .nav-cta:hover{background:var(--ink);color:var(--paper);}
+  .site-header[data-solid="false"] .nav-cta:hover{background:var(--paper);color:var(--ink);}
+  .menu-toggle{display:none;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:6px;color:inherit;}
+  .menu-toggle span{width:24px;height:1.4px;background:currentColor;transition:transform .4s var(--ease),opacity .3s;}
+
+  /* Lang + Theme */
+  .lang-switcher{display:flex;align-items:center;gap:3px;}
+  .lang-btn{background:none;border:none;cursor:pointer;font-size:18px;line-height:1;opacity:.45;transition:opacity .3s;padding:2px 3px;border-radius:3px;color:inherit;font-family:inherit;}
+  .lang-btn:hover{opacity:.85;}
+  .lang-btn.active{display:none;}
+  .theme-switcher{display:flex;align-items:center;gap:2px;}
+  .theme-btn{background:none;border:none;cursor:pointer;padding:4px 6px;line-height:1;opacity:.4;transition:opacity .3s;color:inherit;font-size:16px;}
+  .theme-btn:hover{opacity:.8;}
+  .theme-btn.active{display:none;}
+  .foot-bottom .langs .lang-btn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);font-family:var(--sans);opacity:1;background:none;border:none;cursor:pointer;transition:color .3s;padding:0;}
+  .foot-bottom .langs .lang-btn:hover,.foot-bottom .langs .lang-btn.active{color:var(--paper);}
+  .mm-langs .lang-btn{font-size:22px;opacity:.5;}
+  .mm-langs .lang-btn.active{display:none;}
+  .mm-langs .theme-btn{font-size:22px;opacity:.5;}
+  .mm-langs .theme-btn.active{display:none;}
+
+  /* Mega menu */
+  .mega-menu{position:absolute;top:100%;left:0;right:0;background:var(--ink);border-top:1px solid rgba(255,255,255,.08);padding:28px var(--gutter) 32px;opacity:0;pointer-events:none;transform:translateY(-10px);transition:opacity .38s var(--ease),transform .38s var(--ease);z-index:1;}
+  .mega-menu.open{opacity:1;pointer-events:auto;transform:translateY(0);}
+  .mega-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+  .mega-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:3/4;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.06);}
+  .mega-card-img{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .7s var(--ease);}
+  .mega-card:hover .mega-card-img{transform:scale(1.07);}
+  .mega-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(14,11,9,.92) 0%,rgba(14,11,9,.3) 55%,rgba(14,11,9,.06) 100%);}
+  .mega-card-eyebrow{position:relative;z-index:2;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5);font-family:var(--sans);font-weight:400;padding:0 12px 5px;}
+  .mega-card-label{position:relative;z-index:2;font-family:var(--serif);font-size:clamp(13px,1.1vw,16px);font-weight:400;color:var(--paper);line-height:1.2;padding:0 12px 14px;}
+  .mega-card--soon .mega-card-img{filter:saturate(.4);opacity:.7;}
+  .mega-soon-badge{position:absolute;top:12px;right:12px;z-index:3;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);border:1px solid rgba(255,255,255,.4);padding:.35em .7em;font-family:var(--sans);}
+  @media(max-width:1000px){.mega-menu{display:none;}.mega-backdrop{display:none;}}
+  .mega-backdrop{position:fixed;inset:0;z-index:89;background:rgba(14,11,9,.78);opacity:0;pointer-events:none;transition:opacity .38s var(--ease);}
+  .mega-backdrop.open{opacity:1;pointer-events:auto;}
+
+  /* Mobile menu */
+  .mobile-menu{position:fixed;inset:0;z-index:95;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:0 var(--gutter);transform:translateY(-100%);transition:transform .7s var(--ease);}
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{font-family:var(--serif);font-size:34px;font-weight:300;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12);opacity:0;transform:translateY(12px);transition:all .5s var(--ease);}
+  .mobile-menu.open a{opacity:1;transform:translateY(0);}
+  .mobile-menu.open a:nth-child(1){transition-delay:.1s;}
+  .mobile-menu.open a:nth-child(2){transition-delay:.16s;}
+  .mobile-menu.open a:nth-child(3){transition-delay:.22s;}
+  .mobile-menu.open a:nth-child(4){transition-delay:.28s;}
+  .mm-close{position:absolute;top:30px;right:var(--gutter);background:none;border:0;color:var(--paper);font-size:30px;cursor:pointer;font-weight:200;}
+  .mm-foot{position:absolute;bottom:38px;left:var(--gutter);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+  .mm-langs{position:absolute;bottom:68px;right:var(--gutter);display:flex;gap:10px;}
+
+  /* Hero */
+  .hero{height:62vh;min-height:480px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:url('assets/fundo-hero.png') center center/cover no-repeat;transform:scale(1.04);}
+  .hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,9,8,.72) 0%,rgba(12,9,8,.44) 40%,rgba(12,9,8,.7) 100%);}
+  .hero-inner{position:relative;z-index:3;text-align:center;color:var(--paper);max-width:820px;padding:88px var(--gutter) clamp(72px,10vw,110px);}
+  .hero h1{font-size:clamp(36px,5vw,72px);font-weight:300;letter-spacing:-.015em;line-height:1.15;color:var(--paper);}
+  .hero-sub{max-width:560px;margin:28px auto 0;font-size:clamp(13px,1.4vw,16px);color:rgba(255,255,255,.78);font-weight:300;line-height:1.8;}
+  .hero [data-rise]{animation:heroRise 1.2s var(--ease) both;}
+  .hero [data-rise="1"]{animation-delay:.1s;}
+  .hero [data-rise="2"]{animation-delay:.26s;}
+  @keyframes heroRise{from{transform:translateY(22px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:11px;color:rgba(255,255,255,.7);}
+  .scroll-cue .lbl{font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;}
+  .scroll-cue .ln{width:1px;height:42px;background:rgba(255,255,255,.4);position:relative;overflow:hidden;}
+  .scroll-cue .ln::after{content:"";position:absolute;top:-100%;left:0;width:100%;height:60%;background:var(--paper);animation:cue 2.4s var(--ease) infinite;}
+  @keyframes cue{0%{top:-70%;}60%,100%{top:120%;}}
+
+  /* Walk-in legend */
+  .walkin-guide{background:var(--paper-2);border-bottom:1px solid var(--line-soft);}
+  .walkin-inner{display:flex;gap:clamp(30px,4vw,64px);flex-wrap:wrap;align-items:flex-start;padding-top:clamp(36px,4vw,56px);padding-bottom:clamp(36px,4vw,56px);}
+  .walkin-col{flex:1;min-width:260px;}
+  .walkin-col .eyebrow{display:block;margin-bottom:16px;}
+  .walkin-col h3{font-size:clamp(20px,2vw,28px);margin-bottom:14px;}
+  .walkin-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+  .walkin-list li{font-size:14.5px;color:var(--ink-soft);font-weight:300;padding-left:18px;position:relative;line-height:1.5;}
+  .walkin-list li::before{content:"→";position:absolute;left:0;color:var(--ink-faint);font-size:11px;top:3px;}
+  .walkin-note{margin-top:20px;font-size:12.5px;color:var(--ink-faint);font-style:italic;font-family:var(--serif);}
+
+  /* Service detail section */
+  .svc-detail{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:center;}
+  .svc-detail.reverse .svc-detail-media{order:2;}
+  .svc-detail-media{position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--paper-3);}
+  .svc-detail-media img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease);}
+  .svc-detail:hover .svc-detail-media img{transform:scale(1.04);}
+  .svc-detail-text{}
+  .svc-detail-text .eyebrow{display:block;margin-bottom:22px;}
+  .svc-detail-text h2{margin-bottom:22px;}
+  .svc-detail-text .body-text{margin-bottom:10px;}
+  .svc-price{display:inline-block;margin-top:16px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:14px;}
+  .svc-badge{display:inline-block;font-size:9px;letter-spacing:.22em;text-transform:uppercase;border:1px solid var(--line);padding:.4em .9em;margin-bottom:18px;color:var(--ink-faint);}
+  .svc-badge.highlight{border-color:rgba(196,164,104,.4);color:#c4a468;}
+  .btn-row{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;}
+
+  /* Treatments grid */
+  .treatments{margin-top:clamp(44px,5vw,68px);}
+  .treatment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);margin-top:40px;}
+  .treatment-item{background:var(--paper);padding:clamp(24px,3vw,38px);display:flex;flex-direction:column;gap:12px;transition:background .4s var(--ease);}
+  .treatment-item:hover{background:var(--white);}
+  .treatment-item h3{font-size:clamp(18px,1.8vw,24px);}
+  .treatment-item p{font-size:14px;color:var(--ink-soft);line-height:1.7;font-weight:300;flex:1;}
+  .treatment-item .t-badge{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);border:1px solid var(--line);padding:.35em .75em;align-self:flex-start;}
+
+  /* Conditions treated */
+  .conditions{margin-top:40px;padding:clamp(28px,3vw,44px);border:1px solid var(--line);background:var(--paper-2);}
+  .conditions .eyebrow{display:block;margin-bottom:16px;}
+  .conditions-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .cond-tag{font-size:11px;letter-spacing:.1em;background:var(--paper);border:1px solid var(--line);padding:.4em .85em;color:var(--ink-soft);}
+
+  /* Beauty services grid */
+  .beauty-grid{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,36px);}
+  .beauty-card{display:flex;flex-direction:column;gap:14px;padding:clamp(24px,2.8vw,40px);border:1px solid var(--line);transition:background .4s var(--ease);}
+  .beauty-card:hover{background:var(--paper-2);}
+  .beauty-card h3{font-size:clamp(20px,2vw,28px);}
+  .beauty-card p{font-size:14.5px;color:var(--ink-soft);line-height:1.7;font-weight:300;flex:1;}
+
+  /* Foot care disclaimer */
+  .disclaimer-box{margin-top:28px;padding:20px 24px;border-left:3px solid var(--line);background:var(--paper-2);}
+  .disclaimer-box p{font-size:13px;color:var(--ink-faint);line-height:1.7;font-weight:300;}
+
+  /* Private experience */
+  .calm-page{background:var(--paper-2);}
+  .calm-inner{max-width:720px;margin:0 auto;text-align:center;}
+  .calm-inner .rule{width:46px;height:1px;background:var(--line);margin:0 auto 30px;}
+  .calm-inner h2{margin-bottom:22px;}
+
+  /* Bridal soon */
+  .bridal-soon{background:var(--ink);color:var(--paper);text-align:center;}
+  .bridal-inner{max-width:600px;margin:0 auto;}
+  .bridal-inner .eyebrow{color:rgba(255,255,255,.6);display:block;margin-bottom:22px;}
+  .bridal-inner h2{color:var(--paper);margin-bottom:22px;}
+  .bridal-inner p{color:rgba(255,255,255,.75);font-size:16px;line-height:1.85;font-weight:300;}
+
+  /* Band */
+  .band{background:var(--ink);color:var(--paper);}
+  .band-inner{display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;padding-top:clamp(46px,6vw,76px);padding-bottom:clamp(46px,6vw,76px);}
+  .band-inner h2{color:var(--paper);max-width:640px;font-size:clamp(24px,3vw,40px);}
+  .band-inner .eyebrow{color:rgba(255,255,255,.6);margin-bottom:18px;}
+  .btn--light{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+  .btn--light:hover{background:transparent;color:var(--paper);}
+
+  /* Footer */
+  footer{background:var(--ink);color:var(--paper);padding:clamp(60px,7vw,96px) var(--gutter) 40px;}
+  .foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:40px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.13);}
+  .foot-brand p{margin-top:22px;max-width:300px;font-size:14px;color:rgba(255,255,255,.6);line-height:1.8;font-weight:300;}
+  .foot-col h4{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:20px;font-weight:400;}
+  .foot-col a,.foot-col p{display:block;font-size:14px;color:rgba(255,255,255,.82);padding:6px 0;font-weight:300;transition:color .3s;}
+  .foot-col a:hover{color:var(--paper);}
+  .foot-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:30px;}
+  .foot-bottom p{font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.45);}
+  .foot-bottom .langs{display:flex;gap:18px;}
+
+  /* Reveal */
+  [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease);}
+  [data-reveal].in{opacity:1;transform:translateY(0);}
+  [data-reveal-d="1"]{transition-delay:.1s;}
+  [data-reveal-d="2"]{transition-delay:.2s;}
+  [data-reveal-d="3"]{transition-delay:.3s;}
+
+  /* Responsive */
+  @media(max-width:1000px){.nav-left{display:none;}.menu-toggle{display:flex;}.site-header{grid-template-columns:auto 1fr auto;}.brand{justify-self:start;margin-left:8px;}.nav-right .nav-cta{display:none;}.foot-top{grid-template-columns:1fr 1fr;gap:36px;}}
+  @media(max-width:820px){.svc-detail{grid-template-columns:1fr;gap:32px;}.svc-detail.reverse .svc-detail-media{order:0;}.treatment-grid{grid-template-columns:1fr 1fr;}.beauty-grid{grid-template-columns:1fr;}}
+  @media(max-width:540px){.treatment-grid{grid-template-columns:1fr;}.foot-top{grid-template-columns:1fr;}.brand-logo{height:30px;}.walkin-inner{flex-direction:column;}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important;}[data-reveal]{opacity:1;transform:none;}}
+
+  /* Dark theme */
+  html[data-theme="dark"]{--ink:#edeae4;--ink-soft:#c4c0b8;--ink-faint:#7a7570;--paper:#1a1918;--paper-2:#201f1d;--paper-3:#272524;--white:#222120;--line:rgba(237,234,228,.11);--line-soft:rgba(237,234,228,.07);}
+  html[data-theme="dark"] .site-header{color:#ffffff;}
+  html[data-theme="dark"] .site-header[data-solid="true"]{color:#ffffff;}
+  html[data-theme="dark"] .site-header[data-solid="true"] .brand-logo{filter:none;}
+  html[data-theme="dark"] .site-header[data-solid="true"] .nav-cta:hover,
+  html[data-theme="dark"] .site-header[data-solid="false"] .nav-cta:hover{background:#ffffff;color:#1a1918;}
+  html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#c4a468;}
+  html[data-theme="dark"] .hero h1,html[data-theme="dark"] .hero-sub{color:rgba(237,234,228,1);}
+  html[data-theme="dark"] .hero h1{color:#ffffff;}
+  html[data-theme="dark"] .bridal-inner h2{color:#c4a468;}
+  html[data-theme="dark"] .band{background:#0d0c0b;color:var(--ink);}
+  html[data-theme="dark"] .band-inner .eyebrow{color:rgba(237,234,228,.5);}
+  html[data-theme="dark"] .band-inner h2{color:var(--ink);}
+  html[data-theme="dark"] .band .btn--light{background:transparent;color:var(--ink);border-color:rgba(237,234,228,.38);}
+  html[data-theme="dark"] .band .btn--light:hover{background:rgba(237,234,228,.1);}
+  html[data-theme="dark"] footer{background:#0d0c0b;}
+  html[data-theme="dark"] .bridal-soon{background:#0d0c0b;}
+  html[data-theme="dark"] .mobile-menu{background:#0d0c0b;color:var(--ink);}
+  html[data-theme="dark"] .mm-close{color:var(--ink);}
+  html[data-theme="dark"] .mega-menu{background:#0d0c0b;}
+  html[data-theme="dark"] .mega-backdrop{background:rgba(10,9,8,.82);}
+  html[data-theme="dark"] .btn--outline-light{color:#edeae4;border-color:rgba(237,234,228,.38);}
+  html[data-theme="dark"] .btn--outline-light:hover{background:rgba(237,234,228,.1);color:#edeae4;}
+  html[data-theme="dark"] .svc-badge.highlight{color:#c4a468;}
+  /* Cursor personalizado */
+  *{cursor:none!important;}
+  .cursor-dot{position:fixed;top:0;left:0;width:11px;height:11px;background:#c4a468;border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);transition:width .3s var(--ease),height .3s var(--ease),background .3s var(--ease);will-change:left,top;}
+  .cursor-dot.is-hover{width:22px;height:22px;background:rgba(196,164,104,.48);}
+  /* Chat Widget */
+  .chat-toggle{position:fixed;bottom:28px;right:28px;z-index:8001;width:52px;height:52px;border-radius:50%;background:#c4a468;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.36);transition:transform .3s var(--ease),background .3s var(--ease);}
+  .chat-toggle:hover{background:#b8955a;transform:scale(1.08);}
+  .chat-toggle svg{width:22px;height:22px;fill:#fff;display:block;}
+  .chat-icon-close{display:none;}
+  .chat-widget.open .chat-icon-open{display:none;}
+  .chat-widget.open .chat-icon-close{display:block;}
+  .chat-panel{position:fixed;bottom:92px;right:28px;z-index:8000;width:336px;display:flex;flex-direction:column;background:var(--ink);border:1px solid rgba(255,255,255,.1);border-radius:4px;box-shadow:0 12px 48px rgba(0,0,0,.52);opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;transition:opacity .32s var(--ease),transform .32s var(--ease);}
+  .chat-widget.open .chat-panel{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .chat-head{padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+  .chat-av{width:32px;height:32px;border-radius:50%;background:#c4a468;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;color:#fff;font-family:var(--serif);}
+  .chat-hname{font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.05em;color:#c4a468;}
+  .chat-hstatus{font-size:11px;color:rgba(196,164,104,.6);margin-top:2px;font-family:var(--sans);}
+  .chat-msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;max-height:260px;min-height:120px;}
+  .chat-msgs::-webkit-scrollbar{width:3px;}
+  .chat-msgs::-webkit-scrollbar-thumb{background:rgba(196,164,104,.25);border-radius:2px;}
+  .chat-m{max-width:85%;font-size:13px;line-height:1.65;padding:9px 13px;border-radius:3px;font-family:var(--sans);font-weight:300;word-break:break-word;}
+  .chat-m.bot{background:rgba(255,255,255,.07);color:#c4a468;align-self:flex-start;}
+  .chat-m.user{background:#c4a468;color:#18120a;align-self:flex-end;font-weight:400;}
+  .chat-quick{padding:0 14px 12px;display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;}
+  .chat-qbtn{font-family:var(--sans);font-size:10.5px;letter-spacing:.07em;padding:5px 11px;border:1px solid rgba(196,164,104,.4);background:transparent;color:#c4a468;border-radius:2px;transition:all .25s var(--ease);}
+  .chat-qbtn:hover{background:#c4a468;color:#18120a;}
+  .chat-inp-row{padding:11px 14px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:8px;align-items:center;flex-shrink:0;}
+  .chat-inp{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:2px;padding:8px 11px;font-family:var(--sans);font-size:13px;color:#c4a468;outline:none;transition:border-color .3s;cursor:text!important;}
+  .chat-inp::placeholder{color:rgba(196,164,104,.45);}
+  .chat-inp:focus{border-color:rgba(196,164,104,.45);}
+  .chat-sbtn{width:32px;height:32px;border-radius:2px;background:#c4a468;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .25s var(--ease);}
+  .chat-sbtn:hover{background:#b8955a;}
+  .chat-sbtn svg{width:13px;height:13px;fill:#18120a;}
+  @media(max-width:420px){.chat-panel{width:calc(100vw - 28px);right:14px;}.chat-toggle{right:14px;bottom:20px;}}
+</style>
+</head>
+<body class="preloading">
+
+<!-- PRELOADER -->
+<div class="preloader" id="preloader">
+  <img class="pre-mark" src="assets/logo-white.png" alt="Ipanema Beauty Bar" />
+  <div class="pre-sub">Sausalito · California</div>
+  <div class="pre-track"></div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header" id="header" data-solid="false">
+  <nav class="nav-left">
+    <a class="nav-link" href="sobre.html" data-i18n="nav.about">Sobre</a>
+    <a class="nav-link" href="contato.html" data-i18n="nav.contact">Contato</a>
+    <a class="nav-link active" href="servicos.html" data-i18n="nav.services">Serviços</a>
+  </nav>
+  <a class="brand" href="Ipanema Beauty Bar.html" aria-label="Ipanema Beauty Bar">
+    <img class="brand-logo" src="assets/logo-white.png" alt="Ipanema Beauty Bar" />
+  </a>
+  <div class="nav-right">
+    <a class="nav-cta" href="contato.html" data-i18n="nav.book">Reservar</a>
+    <div class="theme-switcher">
+      <button class="theme-btn" data-mode="light" title="Tema Claro">☀</button>
+      <button class="theme-btn active" data-mode="dark" title="Tema Escuro">☾</button>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="pt" title="Português">🇧🇷</button>
+      <button class="lang-btn" data-lang="en" title="English">🇺🇸</button>
+      <button class="lang-btn" data-lang="es" title="Español">🇪🇸</button>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+  <!-- Mega menu -->
+  <nav class="mega-menu" id="megaMenu">
+    <div class="mega-grid">
+      <a class="mega-card" href="#analysis"><div class="mega-card-img" style="background-image:url('assets/hair-b.jpg')"></div><span class="mega-card-eyebrow" data-i18n="svc1.eyebrow">Saúde Capilar</span><span class="mega-card-label" data-i18n="svc1.h3">Saúde Capilar &amp; Couro Cabeludo</span></a>
+      <a class="mega-card" href="#extensions"><div class="mega-card-img" style="background-image:url('assets/nano-gray2.jpg')"></div><span class="mega-card-eyebrow" data-i18n="svc2.eyebrow">Extensões</span><span class="mega-card-label" data-i18n="svc2.h3">Extensões de Cabelo</span></a>
+      <a class="mega-card" href="#beauty"><div class="mega-card-img" style="background-image:url('assets/claudia-window.jpg')"></div><span class="mega-card-eyebrow" data-i18n="svc3.eyebrow">Beleza</span><span class="mega-card-label" data-i18n="svc3.h3">Serviços de Beleza</span></a>
+      <a class="mega-card" href="#foot"><div class="mega-card-img" style="background-image:url('assets/claudia-copper.jpg')"></div><span class="mega-card-eyebrow" data-i18n="svc4.eyebrow">Cuidado dos Pés</span><span class="mega-card-label" data-i18n="svc4.h3">Cuidado Cosmético Avançado</span></a>
+      <a class="mega-card" href="#private"><div class="mega-card-img" style="background-image:url('assets/hair-e.jpg')"></div><span class="mega-card-eyebrow" data-i18n="svc5.eyebrow">Privacidade</span><span class="mega-card-label" data-i18n="svc5.h3">Consultas Privadas</span></a>
+      <a class="mega-card mega-card--soon" href="#bridal"><div class="mega-card-img" style="background-image:url('assets/claudia.jpg')"></div><span class="mega-soon-badge" data-i18n="svc6.eyebrow">Em Breve</span><span class="mega-card-eyebrow">&nbsp;</span><span class="mega-card-label" data-i18n="svc6.h3">Casamento &amp; Ocasiões Especiais</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mm-close" id="mmClose">&times;</button>
+  <a href="sobre.html" data-i18n="nav.about">Sobre</a>
+  <a href="contato.html" data-i18n="nav.contact">Contato</a>
+  <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+  <div class="mm-langs" id="langSwitcherMobile">
+    <button class="lang-btn active" data-lang="pt">🇧🇷</button>
+    <button class="lang-btn" data-lang="en">🇺🇸</button>
+    <button class="lang-btn" data-lang="es">🇪🇸</button>
+    <span style="margin:0 8px;opacity:.2;color:inherit;">|</span>
+    <button class="theme-btn" data-mode="light">☀</button>
+    <button class="theme-btn active" data-mode="dark">☾</button>
+  </div>
+  <div class="mm-foot" data-i18n="mm.foot">Aceita clientes sem agendamento · Por agendamento</div>
+</div>
+
+<div class="mega-backdrop" id="megaBackdrop"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-scrim"></div>
+  <div class="hero-inner">
+    <span class="eyebrow on-dark" style="display:block;margin-bottom:22px;" data-i18n="svcpage.eyebrow">Serviços · Ipanema Beauty Bar</span>
+    <h1 data-rise="1" data-i18n="svcpage.h1">Beleza com Saúde em Primeiro Lugar</h1>
+    <p class="hero-sub" data-rise="2" data-i18n="svcpage.sub">Da saúde capilar às extensões premium — cada serviço começa com escuta, diagnóstico e cuidado genuíno.</p>
+  </div>
+  <div class="scroll-cue"><span class="lbl" data-i18n="scroll.cue">Rolar</span><span class="ln"></span></div>
+</section>
+
+<!-- WALK-IN GUIDE -->
+<section class="walkin-guide wrap" id="walkin">
+  <div class="walkin-inner" data-reveal>
+    <div class="walkin-col">
+      <span class="eyebrow" data-i18n="walkin.yes.eyebrow">Walk-In Bem-vindo</span>
+      <h3 data-i18n="walkin.yes.h3">Entre sem agendamento</h3>
+      <ul class="walkin-list">
+        <li data-i18n="walkin.yes.1">Unhas (gel e clássico)</li>
+        <li data-i18n="walkin.yes.2">Design de Sobrancelhas</li>
+        <li data-i18n="walkin.yes.3">Cuidado Cosmético Avançado dos Pés</li>
+        <li data-i18n="walkin.yes.4">Hair &amp; Scalp Free Analysis</li>
+        <li data-i18n="walkin.yes.5">Tratamentos de Tricologia</li>
+      </ul>
+    </div>
+    <div class="walkin-col">
+      <span class="eyebrow" data-i18n="walkin.no.eyebrow">Por Agendamento</span>
+      <h3 data-i18n="walkin.no.h3">Requer agendamento prévio</h3>
+      <ul class="walkin-list">
+        <li data-i18n="walkin.no.1">Extensões de Cabelo (Nano Emborrachada)</li>
+        <li data-i18n="walkin.no.2">Análise Capilar obrigatória antes da instalação</li>
+        <li data-i18n="walkin.no.3">Consultas Privadas</li>
+        <li data-i18n="walkin.no.4">Casamento &amp; Ocasiões Especiais</li>
+      </ul>
+      <p class="walkin-note" data-i18n="walkin.note">Nunca realizamos extensões sem antes avaliar a saúde do seu cabelo e couro cabeludo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXTENSIONS (Serviço Principal) -->
+<section id="extensions" class="wrap pad-y">
+  <div class="svc-detail" data-reveal>
+    <div class="svc-detail-media">
+      <img src="assets/nano-gray2.jpg" alt="Extensões Nano Emborrachada" />
+    </div>
+    <div class="svc-detail-text">
+      <span class="svc-badge highlight" data-i18n="ext.badge">Serviço Principal · Mais Rentável</span>
+      <span class="eyebrow" data-i18n="svc2.eyebrow">Extensões de Cabelo</span>
+      <h2 class="h-lg" style="margin-top:16px;" data-i18n="ext.h2">A Nano Emborrachada — Técnica Exclusiva da Claudia</h2>
+      <p class="body-text" style="margin-top:22px;" data-i18n="ext.p1">Extensões premium com cabelo humano de alta qualidade. A Nano Emborrachada é a técnica exclusiva desenvolvida por Claudia — ela não danifica o fio natural nem o couro cabeludo, e é instalada com a filosofia <span class="italic">Saúde Capilar Acima de Tudo</span>.</p>
+      <p class="body-text" data-i18n="ext.p2">Antes de qualquer instalação, uma Análise Gratuita de Cabelo e Couro Cabeludo é obrigatória. Isso garante que suas extensões sejam aplicadas com segurança e que o resultado seja duradouro.</p>
+      <p class="svc-price" data-i18n="ext.price">Faixa de preço: $1.500 – $4.000 · Por agendamento</p>
+      <div class="btn-row">
+        <a class="btn" href="#analysis" data-i18n="ext.cta1">Comece com a Análise Gratuita</a>
+        <a class="btn btn--ghost" href="contato.html" data-i18n="ext.cta2">Agendar Consulta</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRICHOLOGY & HAIR HEALTH -->
+<section id="analysis" class="wrap pad-y" style="background:var(--paper-2);">
+  <div class="sec-head" data-reveal>
+    <span class="eyebrow" data-i18n="analysis.eyebrow">Cabelo &amp; Couro Cabeludo · Análise Gratuita</span>
+    <h2 class="h-xl" style="margin-top:20px;" data-i18n="analysis.h2">Entenda a saúde do seu cabelo antes de escolher o próximo passo.</h2>
+    <p class="lede" data-i18n="analysis.p1">A Análise Gratuita de Cabelo e Couro Cabeludo é uma consulta diagnóstica com tricoscópio profissional. É obrigatória antes de qualquer instalação de extensão — e indicada para quem quer entender a saúde do seu couro cabeludo, independentemente de ter ou não um problema aparente.</p>
+    <p class="body-text" style="margin-top:16px;" data-i18n="analysis.p2">Avaliamos densidade, queda, padrão de quebra, condição do couro cabeludo e causas subjacentes. O objetivo não é vender um serviço — é te indicar o que realmente vai cuidar do seu cabelo e trazer resultados.</p>
+  </div>
+
+  <div class="treatments" data-reveal data-reveal-d="1">
+    <span class="eyebrow" style="display:block;margin-bottom:8px;" data-i18n="trich.eyebrow">Tratamentos de Tricologia</span>
+    <div class="treatment-grid">
+      <div class="treatment-item"><h3 data-i18n="trich.1.h">Scalp Detox</h3><p data-i18n="trich.1.p">Indicado para acúmulo de produto, poros entupidos, oleosidade excessiva, caspa e couro cabeludo inflamado. Limpa profundamente, prepara o couro para absorver tratamentos subsequentes.</p><span class="t-badge" data-i18n="trich.walkin">Walk-in</span></div>
+      <div class="treatment-item"><h3 data-i18n="trich.2.h">pH Balance Therapy</h3><p data-i18n="trich.2.p">Indicado quando o couro cabeludo está desequilibrado por excesso de produtos alcalinos, químicas ou estresse. Restaura o pH ideal entre 4.5 e 5.5 — ambiente saudável para o fio crescer.</p><span class="t-badge" data-i18n="trich.walkin">Walk-in</span></div>
+      <div class="treatment-item"><h3 data-i18n="trich.3.h">Ampolas com Ativos Específicos</h3><p data-i18n="trich.3.p">Queda, hidratação, reconstrução, caspa. Cada ampola tem um princípio ativo e a partir de uma análise do cabelo vamos tratar com os melhores produtos da tricologia.</p><span class="t-badge" data-i18n="trich.walkin">Walk-in</span></div>
+      <div class="treatment-item"><h3 data-i18n="trich.4.h">Tratamento Pós-Parto</h3><p data-i18n="trich.4.p">Queda pós-parto (eflúvio telógeno) e couro cabeludo sensível. Protocolo gentil e eficaz para esse momento único.</p><span class="t-badge" data-i18n="trich.walkin">Walk-in</span></div>
+      <div class="treatment-item"><h3 data-i18n="trich.5.h">Tratamento Capilar Masculino</h3><p data-i18n="trich.5.p">Alopecia androgenética, calvície, couro cabeludo oleoso. Protocolos específicos para as necessidades do cabelo masculino.</p><span class="t-badge" data-i18n="trich.walkin">Walk-in</span></div>
+      <div class="treatment-item"><h3 data-i18n="trich.6.h">nanoJET Needle-Free Delivery</h3><p data-i18n="trich.6.p">Indicado para queda de cabelo e alopecia. A tecnologia nebuliza ativos de células-tronco em bio-balísticos, entregando ingredientes diretamente no couro cabeludo sem procedimento invasivo.</p><span class="t-badge" data-i18n="trich.appt">Agendamento</span></div>
+    </div>
+
+    <div class="conditions" data-reveal data-reveal-d="2">
+      <span class="eyebrow" data-i18n="trich.cond.eyebrow">Condições Tratadas</span>
+      <div class="conditions-list">
+        <span class="cond-tag">Alopecia Androgenética</span>
+        <span class="cond-tag">Alopecia Areata</span>
+        <span class="cond-tag">Alopecia de Tração</span>
+        <span class="cond-tag">Eflúvio Telógeno</span>
+        <span class="cond-tag">Dermatite Seborreica</span>
+        <span class="cond-tag">Caspa</span>
+        <span class="cond-tag">Psoríase</span>
+        <span class="cond-tag">Eczema do Couro Cabeludo</span>
+        <span class="cond-tag">Dermatite Atópica</span>
+        <span class="cond-tag">Foliculite</span>
+        <span class="cond-tag">Couro Cabeludo Sensível</span>
+        <span class="cond-tag">Cabelo Quebradiço</span>
+        <span class="cond-tag">Fios Porosos</span>
+        <span class="cond-tag">Quebra Capilar</span>
+        <span class="cond-tag">Dano por Química</span>
+        <span class="cond-tag">Dano por Extensões</span>
+        <span class="cond-tag">Pós-Quimioterapia</span>
+        <span class="cond-tag">Pós-Vacina</span>
+      </div>
+      <p class="walkin-note" style="margin-top:20px;" data-i18n="trich.cond.note">Não diagnosticamos condições médicas. Clientes com preocupações médicas devem consultar um médico. Oferecemos avaliação cosmética e capilar especializada.</p>
+    </div>
+
+    <div style="margin-top:32px;">
+      <a class="btn" href="contato.html" data-i18n="analysis.btn">Comece com uma Análise Gratuita</a>
+    </div>
+  </div>
+</section>
+
+<!-- BEAUTY SERVICES -->
+<section id="beauty" class="wrap pad-y">
+  <div class="sec-head" data-reveal>
+    <span class="eyebrow" data-i18n="svc3.eyebrow">Beleza</span>
+    <h2 class="h-xl" style="margin-top:20px;" data-i18n="beauty.h2">Serviços de Beleza Boutique</h2>
+    <p class="lede" data-i18n="beauty.sub">Cabelo, unhas, sobrancelhas e autocuidado boutique — para a beleza do dia a dia e momentos especiais. Walk-in bem-vindo.</p>
+  </div>
+  <div class="beauty-grid" data-reveal data-reveal-d="1">
+    <div class="beauty-card">
+      <span class="eyebrow" data-i18n="beauty.nails.eyebrow">Walk-in</span>
+      <h3 data-i18n="beauty.nails.h">Boutique Nail Services</h3>
+      <p data-i18n="beauty.nails.p">Serviços de unhas com acabamento refinado e atendimento personalizado em formato boutique. Gel e clássico. Uma experiência de cuidado pensada para quem valoriza precisão, conforto e atenção aos detalhes.</p>
+    </div>
+    <div class="beauty-card">
+      <span class="eyebrow" data-i18n="beauty.brow.eyebrow">Walk-in</span>
+      <h3 data-i18n="beauty.brow.h">Brow Design</h3>
+      <p data-i18n="beauty.brow.p">Design que valoriza a estrutura do rosto, respeita o contorno natural e não exclui marcação ou excesso. Para quem quer realçar o aspecto natural da sobrancelha com expertise brasileira.</p>
+    </div>
+    <div class="beauty-card">
+      <span class="eyebrow" data-i18n="beauty.hair.eyebrow">Agendamento</span>
+      <h3 data-i18n="beauty.hair.h">Penteado &amp; Styling</h3>
+      <p data-i18n="beauty.hair.p">Para casamentos, eventos, ensaios fotográficos e os momentos que merecem um acabamento especial. Styling profissional com artesanato e técnica brasileira.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOT CARE -->
+<section id="foot" class="wrap pad-y" style="background:var(--paper-2);">
+  <div class="svc-detail reverse" data-reveal>
+    <div class="svc-detail-media">
+      <img src="assets/claudia-copper.jpg" alt="Advanced Cosmetic Foot Care" />
+    </div>
+    <div class="svc-detail-text">
+      <span class="eyebrow" data-i18n="svc4.eyebrow">Cuidado dos Pés</span>
+      <h2 class="h-lg" style="margin-top:16px;" data-i18n="svc4.h3">Cuidado Cosmético Avançado dos Pés</h2>
+      <p class="body-text" style="margin-top:22px;" data-i18n="foot.p1">Para cuidado profundo dos pés com sofisticação, precisão brasileira e uma abordagem estritamente cosmética. Vai além da pedicure tradicional — é uma experiência de autocuidado refinada e intencional.</p>
+      <div class="disclaimer-box">
+        <p data-i18n="foot.disclaimer">Este é um serviço cosmético e não-médico. Não diagnosticamos, tratamos nem prescrevemos para nenhuma condição médica. Clientes com diabetes, infecções, feridas abertas ou outras preocupações médicas nos pés devem consultar um podiatra (DPM) licenciado.</p>
+      </div>
+      <div class="btn-row" style="margin-top:28px;">
+        <a class="btn" href="contato.html" data-i18n="svc4.link">Agendar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVATE EXPERIENCE -->
+<section id="private" class="calm-page wrap pad-y">
+  <div class="calm-inner" data-reveal>
+    <div class="rule"></div>
+    <span class="eyebrow" style="display:block;margin-bottom:22px;" data-i18n="private.eyebrow">Experiência de Beleza Privada</span>
+    <h2 class="h-lg" data-i18n="private.h2">Para momentos em que a beleza requer mais privacidade.</h2>
+    <p class="body-text" style="margin-top:22px;" data-i18n="private.p1">Algumas experiências de beleza requerem mais que técnica. Requerem discrição, sensibilidade e um espaço onde você não precisa se explicar duas vezes.</p>
+    <p class="body-text" data-i18n="private.p2">Consultas privadas estão disponíveis para clientes que preferem ou precisam de uma experiência mais discreta — incluindo necessidades de privacidade religiosas ou culturais, queda capilar médica, remoção de peruca ou lenço, suporte de beleza afirmativa de gênero, preocupações visíveis no couro cabeludo ou qualquer razão pessoal.</p>
+    <p class="body-text" style="margin-top:18px;font-style:italic;font-family:var(--serif);" data-i18n="private.p3">Para clientes que preferem ou precisam de uma experiência mais privada, ficamos felizes em acomodar suas necessidades com cuidado e discrição.</p>
+    <div style="margin-top:30px;">
+      <a class="btn" href="contato.html" data-i18n="private.btn">Reserve uma Consulta Privada</a>
+    </div>
+    <p class="micro" style="margin-top:24px;" data-i18n="private.micro">Você pode compartilhar suas necessidades de privacidade no formulário de agendamento, ou simplesmente solicitar uma consulta privada e iremos guiá-la com discrição.</p>
+  </div>
+</section>
+
+<!-- BRIDAL (COMING SOON) -->
+<section id="bridal" class="bridal-soon wrap pad-y">
+  <div class="bridal-inner" data-reveal>
+    <span class="eyebrow" data-i18n="svc6.eyebrow">Em Breve</span>
+    <h2 class="h-lg" style="margin-top:20px;" data-i18n="svc6.h3">Casamento &amp; Ocasiões Especiais</h2>
+    <p data-i18n="svc6.p">Para casamentos, celebrações, ensaios fotográficos e os momentos que merecem ser lembrados de forma especial. Em breve — entre em contato para saber mais.</p>
+    <div style="margin-top:28px;">
+      <a class="btn btn--outline-light" href="contato.html" data-i18n="bridal.cta">Entre em Contato</a>
+    </div>
+  </div>
+</section>
+
+<!-- BAND -->
+<section class="band">
+  <div class="band-inner wrap">
+    <div>
+      <span class="eyebrow" data-i18n="band.eyebrow">Walk-in Bem-vindo · Extensões por Agendamento</span>
+      <h2 data-i18n="band.h2">Unhas, sobrancelhas, cuidado dos pés e Análise Capilar aceitam walk-in. Extensões de cabelo requerem agendamento prévio.</h2>
+    </div>
+    <a class="btn btn--light" href="contato.html" data-i18n="band.btn">Agendar ou Vir</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-top">
+    <div class="foot-brand">
+      <img src="assets/logo-white.png" alt="Ipanema Beauty Bar" style="height:44px;width:auto;display:block;" />
+      <p data-i18n="foot.brand.p">Um salão boutique de saúde em primeiro lugar em Sausalito — beleza, saúde capilar, extensões e atendimento privado, com elegância e discrição.</p>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="foot.explore">Explore</h4>
+      <a href="Ipanema Beauty Bar.html" data-i18n="foot.explore.exp">Página Inicial</a>
+      <a href="servicos.html" data-i18n="foot.explore.svc">Serviços</a>
+      <a href="sobre.html" data-i18n="foot.explore.about">Sobre Claudia</a>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="foot.care">Cuidados</h4>
+      <a href="#analysis" data-i18n="foot.care.hair">Análise de Cabelo &amp; Couro</a>
+      <a href="#extensions" data-i18n="foot.care.ext">Extensões de Cabelo</a>
+      <a href="#private" data-i18n="foot.care.private">Consultas Privadas</a>
+      <a href="contato.html" data-i18n="foot.care.book">Agendamentos</a>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="foot.visit">Visita</h4>
+      <p data-i18n="foot.visit.p1">Sausalito, California</p>
+      <p data-i18n="foot.visit.p2">Atendendo Marin County &amp; Bay Area</p>
+      <a href="contato.html" data-i18n="foot.visit.link">Agende sua Visita →</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p data-i18n="foot.copy">© 2026 Ipanema Beauty Bar · Claudia Poore. Todos os direitos reservados.</p>
+    <div class="langs">
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn active" data-lang="pt">Português</button>
+      <button class="lang-btn" data-lang="es">Español</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+var translations = {
+  pt:{
+    'nav.about':'Sobre','nav.contact':'Contato','nav.services':'Serviços','nav.book':'Reservar',
+    'scroll.cue':'Rolar','mm.foot':'Aceita clientes sem agendamento · Por agendamento',
+    'svcpage.eyebrow':'Serviços · Ipanema Beauty Bar',
+    'svcpage.h1':'Beleza com Saúde em Primeiro Lugar',
+    'svcpage.sub':'Da saúde capilar às extensões premium — cada serviço começa com escuta, diagnóstico e cuidado genuíno.',
+    'walkin.yes.eyebrow':'Walk-In Bem-vindo','walkin.yes.h3':'Entre sem agendamento',
+    'walkin.yes.1':'Unhas (gel e clássico)','walkin.yes.2':'Design de Sobrancelhas',
+    'walkin.yes.3':'Cuidado Cosmético Avançado dos Pés','walkin.yes.4':'Hair & Scalp Free Analysis',
+    'walkin.yes.5':'Tratamentos de Tricologia',
+    'walkin.no.eyebrow':'Por Agendamento','walkin.no.h3':'Requer agendamento prévio',
+    'walkin.no.1':'Extensões de Cabelo (Nano Emborrachada)','walkin.no.2':'Análise Capilar obrigatória antes da instalação',
+    'walkin.no.3':'Consultas Privadas','walkin.no.4':'Casamento & Ocasiões Especiais',
+    'walkin.note':'Nunca realizamos extensões sem antes avaliar a saúde do seu cabelo e couro cabeludo.',
+    'svc1.eyebrow':'Saúde Capilar','svc1.h3':'Saúde Capilar & Couro Cabeludo',
+    'svc2.eyebrow':'Extensões','svc2.h3':'Extensões de Cabelo',
+    'svc3.eyebrow':'Beleza','svc3.h3':'Serviços de Beleza',
+    'svc4.eyebrow':'Cuidado dos Pés','svc4.h3':'Cuidado Cosmético Avançado dos Pés','svc4.link':'Agendar',
+    'svc5.eyebrow':'Privacidade','svc5.h3':'Consultas Privadas',
+    'svc6.eyebrow':'Em Breve','svc6.h3':'Casamento & Ocasiões Especiais','svc6.p':'Para casamentos, celebrações, ensaios fotográficos e os momentos que merecem ser lembrados de forma especial. Em breve — entre em contato para saber mais.',
+    'ext.badge':'Serviço Principal · Mais Rentável',
+    'ext.h2':'A Nano Emborrachada — Técnica Exclusiva da Claudia',
+    'ext.p1':'Extensões premium com cabelo humano de alta qualidade. A Nano Emborrachada é a técnica exclusiva desenvolvida por Claudia — ela não danifica o fio natural nem o couro cabeludo, e é instalada com a filosofia Saúde Capilar Acima de Tudo.',
+    'ext.p2':'Antes de qualquer instalação, uma Análise Gratuita de Cabelo e Couro Cabeludo é obrigatória. Isso garante que suas extensões sejam aplicadas com segurança e que o resultado seja duradouro.',
+    'ext.price':'Faixa de preço: $1.500 – $4.000 · Por agendamento',
+    'ext.cta1':'Comece com a Análise Gratuita','ext.cta2':'Agendar Consulta',
+    'analysis.eyebrow':'Cabelo & Couro Cabeludo · Análise Gratuita',
+    'analysis.h2':'Entenda a saúde do seu cabelo antes de escolher o próximo passo.',
+    'analysis.p1':'A Análise Gratuita de Cabelo e Couro Cabeludo é uma consulta diagnóstica com tricoscópio profissional. É obrigatória antes de qualquer instalação de extensão — e indicada para quem quer entender a saúde do seu couro cabeludo, independentemente de ter ou não um problema aparente.',
+    'analysis.p2':'Avaliamos densidade, queda, padrão de quebra, condição do couro cabeludo e causas subjacentes. O objetivo não é vender um serviço — é te indicar o que realmente vai cuidar do seu cabelo e trazer resultados.',
+    'analysis.btn':'Comece com uma Análise Gratuita',
+    'trich.eyebrow':'Tratamentos de Tricologia',
+    'trich.1.h':'Scalp Detox','trich.1.p':'Indicado para acúmulo de produto, poros entupidos, oleosidade excessiva, caspa e couro cabeludo inflamado. Limpa profundamente, prepara o couro para absorver tratamentos subsequentes.',
+    'trich.2.h':'pH Balance Therapy','trich.2.p':'Indicado quando o couro cabeludo está desequilibrado por excesso de produtos alcalinos, químicas ou estresse. Restaura o pH ideal entre 4.5 e 5.5.',
+    'trich.3.h':'Ampolas com Ativos Específicos','trich.3.p':'Queda, hidratação, reconstrução, caspa. Cada ampola tem um princípio ativo e a partir de uma análise do cabelo vamos tratar com os melhores produtos da tricologia.',
+    'trich.4.h':'Tratamento Pós-Parto','trich.4.p':'Queda pós-parto (eflúvio telógeno) e couro cabeludo sensível. Protocolo gentil e eficaz para esse momento único.',
+    'trich.5.h':'Tratamento Capilar Masculino','trich.5.p':'Alopecia androgenética, calvície, couro cabeludo oleoso. Protocolos específicos para as necessidades do cabelo masculino.',
+    'trich.6.h':'nanoJET Needle-Free Delivery','trich.6.p':'Indicado para queda de cabelo e alopecia. A tecnologia nebuliza ativos de células-tronco em bio-balísticos, entregando ingredientes diretamente no couro cabeludo sem procedimento invasivo.',
+    'trich.walkin':'Walk-in','trich.appt':'Agendamento',
+    'trich.cond.eyebrow':'Condições Tratadas',
+    'trich.cond.note':'Não diagnosticamos condições médicas. Clientes com preocupações médicas devem consultar um médico. Oferecemos avaliação cosmética e capilar especializada.',
+    'beauty.h2':'Serviços de Beleza Boutique','beauty.sub':'Cabelo, unhas, sobrancelhas e autocuidado boutique — para a beleza do dia a dia e momentos especiais. Walk-in bem-vindo.',
+    'beauty.nails.eyebrow':'Walk-in','beauty.nails.h':'Boutique Nail Services','beauty.nails.p':'Serviços de unhas com acabamento refinado e atendimento personalizado em formato boutique. Gel e clássico. Uma experiência de cuidado pensada para quem valoriza precisão, conforto e atenção aos detalhes.',
+    'beauty.brow.eyebrow':'Walk-in','beauty.brow.h':'Brow Design','beauty.brow.p':'Design que valoriza a estrutura do rosto, respeita o contorno natural. Para quem quer realçar o aspecto natural da sobrancelha com expertise brasileira.',
+    'beauty.hair.eyebrow':'Agendamento','beauty.hair.h':'Penteado & Styling','beauty.hair.p':'Para casamentos, eventos, ensaios fotográficos e os momentos que merecem um acabamento especial. Styling profissional com artesanato e técnica brasileira.',
+    'foot.p1':'Para cuidado profundo dos pés com sofisticação, precisão brasileira e uma abordagem estritamente cosmética. Vai além da pedicure tradicional — é uma experiência de autocuidado refinada e intencional.',
+    'foot.disclaimer':'Este é um serviço cosmético e não-médico. Não diagnosticamos, tratamos nem prescrevemos para nenhuma condição médica. Clientes com diabetes, infecções, feridas abertas ou outras preocupações médicas nos pés devem consultar um podiatra (DPM) licenciado.',
+    'private.eyebrow':'Experiência de Beleza Privada','private.h2':'Para momentos em que a beleza requer mais privacidade.',
+    'private.p1':'Algumas experiências de beleza requerem mais que técnica. Requerem discrição, sensibilidade e um espaço onde você não precisa se explicar duas vezes.',
+    'private.p2':'Consultas privadas estão disponíveis para clientes que preferem ou precisam de uma experiência mais discreta — incluindo necessidades de privacidade religiosas ou culturais, queda capilar médica, remoção de peruca ou lenço, suporte de beleza afirmativa de gênero, preocupações visíveis no couro cabeludo ou qualquer razão pessoal.',
+    'private.p3':'Para clientes que preferem ou precisam de uma experiência mais privada, ficamos felizes em acomodar suas necessidades com cuidado e discrição.',
+    'private.btn':'Reserve uma Consulta Privada',
+    'private.micro':'Você pode compartilhar suas necessidades de privacidade no formulário de agendamento, ou simplesmente solicitar uma consulta privada e iremos guiá-la com discrição.',
+    'bridal.cta':'Entre em Contato',
+    'band.eyebrow':'Walk-in Bem-vindo · Extensões por Agendamento',
+    'band.h2':'Unhas, sobrancelhas, cuidado dos pés e Análise Capilar aceitam walk-in. Extensões de cabelo requerem agendamento prévio.',
+    'band.btn':'Agendar ou Vir',
+    'foot.brand.p':'Um salão boutique de saúde em primeiro lugar em Sausalito — beleza, saúde capilar, extensões e atendimento privado, com elegância e discrição.',
+    'foot.explore':'Explore','foot.explore.exp':'Página Inicial','foot.explore.svc':'Serviços','foot.explore.about':'Sobre Claudia',
+    'foot.care':'Cuidados','foot.care.hair':'Análise de Cabelo & Couro','foot.care.ext':'Extensões de Cabelo','foot.care.private':'Consultas Privadas','foot.care.book':'Agendamentos',
+    'foot.visit':'Visita','foot.visit.p1':'Sausalito, California','foot.visit.p2':'Atendendo Marin County & Bay Area','foot.visit.link':'Agende sua Visita →',
+    'foot.copy':'© 2026 Ipanema Beauty Bar · Claudia Poore. Todos os direitos reservados.'
+  },
+  en:{
+    'nav.about':'About','nav.contact':'Contact','nav.services':'Services','nav.book':'Book',
+    'scroll.cue':'Scroll','mm.foot':'Walk-ins welcome for selected services · By appointment',
+    'svcpage.eyebrow':'Services · Ipanema Beauty Bar',
+    'svcpage.h1':'Beauty with Health First',
+    'svcpage.sub':'From hair health to premium extensions — every service begins with listening, diagnosis, and genuine care.',
+    'walkin.yes.eyebrow':'Walk-Ins Welcome','walkin.yes.h3':'No appointment needed',
+    'walkin.yes.1':'Nails (gel & classic)','walkin.yes.2':'Brow Design',
+    'walkin.yes.3':'Advanced Cosmetic Foot Care','walkin.yes.4':'Hair & Scalp Free Analysis',
+    'walkin.yes.5':'Trichology Treatments',
+    'walkin.no.eyebrow':'By Appointment','walkin.no.h3':'Requires a prior appointment',
+    'walkin.no.1':'Hair Extensions (Nano Rubberized Method)','walkin.no.2':'Hair & Scalp Analysis required before installation',
+    'walkin.no.3':'Private Appointments','walkin.no.4':'Bridal & Special Occasions',
+    'walkin.note':'We never install extensions without first evaluating the health of your hair and scalp.',
+    'svc1.eyebrow':'Hair Health','svc1.h3':'Hair Health & Scalp Care',
+    'svc2.eyebrow':'Extensions','svc2.h3':'Hair Extensions',
+    'svc3.eyebrow':'Beauty','svc3.h3':'Beauty Services',
+    'svc4.eyebrow':'Foot Care','svc4.h3':'Advanced Cosmetic Foot Care','svc4.link':'Book',
+    'svc5.eyebrow':'Privacy','svc5.h3':'Private Appointments',
+    'svc6.eyebrow':'Coming Soon','svc6.h3':'Bridal & Special Occasions','svc6.p':'For weddings, celebrations, photoshoots, and the moments that deserve to be remembered beautifully. Coming soon — contact us to learn more.',
+    'ext.badge':'Signature Service · Most Sought After',
+    'ext.h2':'The Nano Rubberized Method — Claudia\'s Exclusive Technique',
+    'ext.p1':'Premium extensions using high-quality human hair. The Nano Rubberized Method is Claudia\'s exclusive technique — it does not damage your natural hair or scalp, and is installed with a Hair Health First philosophy.',
+    'ext.p2':'A free Hair & Scalp Analysis is required before every installation. This ensures your extensions are applied safely and that your results are lasting.',
+    'ext.price':'Price range: $1,500 – $4,000 · By appointment',
+    'ext.cta1':'Begin with a Free Analysis','ext.cta2':'Book a Consultation',
+    'analysis.eyebrow':'Hair & Scalp · Free Analysis',
+    'analysis.h2':'Understand your hair health before choosing your next step.',
+    'analysis.p1':'The Hair & Scalp Free Analysis is a professional diagnostic consultation using trichoscopy. It is required before any extension installation — and recommended for anyone who wants to understand the health of their scalp, whether or not a visible concern is present.',
+    'analysis.p2':'We assess density, shedding, breakage patterns, scalp condition, and underlying causes. Our goal is not to sell a service — it is to guide you toward what will genuinely help your hair.',
+    'analysis.btn':'Begin with a Free Analysis',
+    'trich.eyebrow':'Trichology Treatments',
+    'trich.1.h':'Scalp Detox','trich.1.p':'For product buildup, clogged pores, excess oiliness, dandruff, and inflamed scalp. Deep cleanse that prepares the scalp to absorb subsequent treatments.',
+    'trich.2.h':'pH Balance Therapy','trich.2.p':'For scalp imbalance caused by alkaline products, chemicals, or stress. Restores ideal pH between 4.5 and 5.5 — the healthy environment for hair growth.',
+    'trich.3.h':'Active Ampoule Treatments','trich.3.p':'Shedding, hydration, reconstruction, dandruff. Each ampoule has a specific active ingredient chosen after a thorough hair analysis.',
+    'trich.4.h':'Post-Partum Treatment','trich.4.p':'Post-partum shedding (telogen effluvium) and sensitive scalp. A gentle and effective protocol for this unique phase.',
+    'trich.5.h':'Men\'s Hair Treatment','trich.5.p':'Androgenetic alopecia, baldness, oily scalp. Targeted protocols for men\'s specific hair and scalp needs.',
+    'trich.6.h':'nanoJET Needle-Free Delivery','trich.6.p':'For hair loss and alopecia. The technology delivers stem cell actives via bio-ballistics directly into the scalp — no needles, no invasive procedure.',
+    'trich.walkin':'Walk-in','trich.appt':'Appointment',
+    'trich.cond.eyebrow':'Conditions We Address',
+    'trich.cond.note':'We do not diagnose medical conditions. Clients with medical concerns should consult a physician. We offer specialized cosmetic and hair wellness evaluations.',
+    'beauty.h2':'Boutique Beauty Services','beauty.sub':'Hair, nails, brows, and boutique self-care — for everyday beauty and special moments. Walk-ins welcome.',
+    'beauty.nails.eyebrow':'Walk-In','beauty.nails.h':'Boutique Nail Services','beauty.nails.p':'Refined nail services with personalized boutique care. Gel and classic. An experience designed for those who value precision, comfort, and attention to detail.',
+    'beauty.brow.eyebrow':'Walk-In','beauty.brow.h':'Brow Design','beauty.brow.p':'Design that enhances the face\'s natural structure without over-marking. For those who want to bring out the natural beauty of their brows with Brazilian expertise.',
+    'beauty.hair.eyebrow':'Appointment','beauty.hair.h':'Hair Styling','beauty.hair.p':'For weddings, events, photoshoots, and the moments that deserve a special finish. Professional styling with Brazilian craftsmanship.',
+    'foot.p1':'Deep foot care with sophistication, Brazilian precision, and a strictly cosmetic approach. More than a standard pedicure — a refined and intentional self-care experience.',
+    'foot.disclaimer':'This is a cosmetic, non-medical service. We do not diagnose, treat, or prescribe for any medical condition. Clients with diabetes, infections, open wounds, or other medical foot concerns should consult a licensed podiatrist (DPM).',
+    'private.eyebrow':'Private Beauty Experience','private.h2':'For moments when beauty requires more privacy.',
+    'private.p1':'Some beauty experiences require more than technique. They require discretion, sensitivity, and a space where you do not have to explain yourself twice.',
+    'private.p2':'Private appointments are available for clients who prefer or require a more discreet experience — including religious or cultural privacy needs, medical hair loss, wig or scarf removal, gender-affirming beauty support, visible scalp concerns, or any personal reason.',
+    'private.p3':'For clients who prefer or require a more private experience, we are happy to accommodate your needs with care and discretion.',
+    'private.btn':'Reserve a Private Appointment',
+    'private.micro':'You may share your privacy needs in the booking form, or simply request a private appointment and we will guide you with discretion.',
+    'bridal.cta':'Get in Touch',
+    'band.eyebrow':'Walk-Ins Welcome · Extensions by Appointment',
+    'band.h2':'Nails, brows, foot care, and Hair & Scalp Analysis welcome walk-ins. Hair extensions require a prior appointment.',
+    'band.btn':'Book or Walk In',
+    'foot.brand.p':'A health-first boutique beauty bar in Sausalito — beauty, hair health, extensions, and private care, designed with elegance and discretion.',
+    'foot.explore':'Explore','foot.explore.exp':'Home','foot.explore.svc':'Services','foot.explore.about':'About Claudia',
+    'foot.care':'Care','foot.care.hair':'Hair & Scalp Analysis','foot.care.ext':'Hair Extensions','foot.care.private':'Private Appointments','foot.care.book':'Bookings',
+    'foot.visit':'Visit','foot.visit.p1':'Sausalito, California','foot.visit.p2':'Serving Marin County & Bay Area','foot.visit.link':'Book Your Visit →',
+    'foot.copy':'© 2026 Ipanema Beauty Bar · Claudia Poore. All rights reserved.'
+  },
+  es:{
+    'nav.about':'Sobre','nav.contact':'Contacto','nav.services':'Servicios','nav.book':'Reservar',
+    'scroll.cue':'Bajar','mm.foot':'Walk-in disponible para servicios seleccionados · Con cita',
+    'svcpage.eyebrow':'Servicios · Ipanema Beauty Bar',
+    'svcpage.h1':'Belleza con Salud como Prioridad',
+    'svcpage.sub':'Desde la salud capilar hasta las extensiones premium — cada servicio comienza con escucha, diagnóstico y cuidado genuino.',
+    'walkin.yes.eyebrow':'Walk-In Disponible','walkin.yes.h3':'Sin cita previa',
+    'walkin.yes.1':'Uñas (gel y clásico)','walkin.yes.2':'Diseño de Cejas',
+    'walkin.yes.3':'Cuidado Cosmético Avanzado de Pies','walkin.yes.4':'Análisis Gratuito de Cabello y Cuero Cabelludo',
+    'walkin.yes.5':'Tratamientos de Tricología',
+    'walkin.no.eyebrow':'Con Cita','walkin.no.h3':'Requiere cita previa',
+    'walkin.no.1':'Extensiones de Cabello (Método Nano Ruberizado)','walkin.no.2':'Análisis Capilar obligatorio antes de la instalación',
+    'walkin.no.3':'Citas Privadas','walkin.no.4':'Bodas y Ocasiones Especiales',
+    'walkin.note':'Nunca instalamos extensiones sin evaluar primero la salud de su cabello y cuero cabelludo.',
+    'svc1.eyebrow':'Salud Capilar','svc1.h3':'Salud Capilar y Cuidado del Cuero Cabelludo',
+    'svc2.eyebrow':'Extensiones','svc2.h3':'Extensiones de Cabello',
+    'svc3.eyebrow':'Belleza','svc3.h3':'Servicios de Belleza',
+    'svc4.eyebrow':'Cuidado de Pies','svc4.h3':'Cuidado Cosmético Avanzado de Pies','svc4.link':'Reservar',
+    'svc5.eyebrow':'Privacidad','svc5.h3':'Citas Privadas',
+    'svc6.eyebrow':'Próximamente','svc6.h3':'Bodas y Ocasiones Especiales','svc6.p':'Para bodas, celebraciones, sesiones de fotos y los momentos que merecen ser recordados bellamente. Próximamente — contáctenos para saber más.',
+    'ext.badge':'Servicio Principal · El Más Rentable',
+    'ext.h2':'El Método Nano Ruberizado — La Técnica Exclusiva de Claudia',
+    'ext.p1':'Extensiones premium con cabello humano de alta calidad. El Método Nano Ruberizado es la técnica exclusiva de Claudia — no daña el cabello natural ni el cuero cabelludo, y se instala con la filosofía Salud Capilar como Prioridad.',
+    'ext.p2':'Un Análisis Gratuito de Cabello y Cuero Cabelludo es obligatorio antes de cualquier instalación. Esto garantiza que sus extensiones se apliquen de forma segura y que los resultados sean duraderos.',
+    'ext.price':'Rango de precios: $1,500 – $4,000 · Con cita previa',
+    'ext.cta1':'Comenzar con el Análisis Gratuito','ext.cta2':'Reservar Consulta',
+    'analysis.eyebrow':'Cabello & Cuero Cabelludo · Análisis Gratuito',
+    'analysis.h2':'Comprenda la salud de su cabello antes de elegir su próximo paso.',
+    'analysis.p1':'El Análisis Gratuito de Cabello y Cuero Cabelludo es una consulta diagnóstica profesional con tricoscopio. Es obligatorio antes de cualquier instalación de extensiones — e indicado para quien quiere entender la salud de su cuero cabelludo, tenga o no un problema aparente.',
+    'analysis.p2':'Evaluamos densidad, caída, patrones de quiebre, condición del cuero cabelludo y causas subyacentes. Nuestro objetivo no es vender un servicio — es orientarle hacia lo que realmente va a ayudar a su cabello.',
+    'analysis.btn':'Comenzar con un Análisis Gratuito',
+    'trich.eyebrow':'Tratamientos de Tricología',
+    'trich.1.h':'Scalp Detox','trich.1.p':'Para acumulación de producto, poros obstruidos, exceso de grasa, caspa y cuero cabelludo inflamado.',
+    'trich.2.h':'pH Balance Therapy','trich.2.p':'Para desequilibrio del cuero cabelludo por exceso de productos alcalinos, químicos o estrés. Restaura el pH ideal entre 4.5 y 5.5.',
+    'trich.3.h':'Ampollas con Activos Específicos','trich.3.p':'Caída, hidratación, reconstrucción, caspa. Cada ampolla tiene un activo específico elegido después de un análisis capilar detallado.',
+    'trich.4.h':'Tratamiento Postparto','trich.4.p':'Caída postparto (efluvio telógeno) y cuero cabelludo sensible. Protocolo gentil y eficaz.',
+    'trich.5.h':'Tratamiento Capilar Masculino','trich.5.p':'Alopecia androgenética, calvicie, cuero cabelludo graso. Protocolos específicos para las necesidades del cabello masculino.',
+    'trich.6.h':'nanoJET Needle-Free Delivery','trich.6.p':'Para caída de cabello y alopecia. La tecnología entrega activos de células madre directamente en el cuero cabelludo sin procedimiento invasivo.',
+    'trich.walkin':'Walk-in','trich.appt':'Cita previa',
+    'trich.cond.eyebrow':'Condiciones que Tratamos',
+    'trich.cond.note':'No diagnosticamos condiciones médicas. Los clientes con preocupaciones médicas deben consultar a un médico. Ofrecemos evaluaciones cosméticas y capilares especializadas.',
+    'beauty.h2':'Servicios de Belleza Boutique','beauty.sub':'Cabello, uñas, cejas y autocuidado boutique — para la belleza cotidiana y momentos especiales. Walk-in disponible.',
+    'beauty.nails.eyebrow':'Walk-In','beauty.nails.h':'Servicios de Uñas Boutique','beauty.nails.p':'Servicios de uñas refinados con atención personalizada en formato boutique. Gel y clásico.',
+    'beauty.brow.eyebrow':'Walk-In','beauty.brow.h':'Diseño de Cejas','beauty.brow.p':'Diseño que realza la estructura natural del rostro. Para quienes quieren resaltar la belleza natural de sus cejas con expertise brasileña.',
+    'beauty.hair.eyebrow':'Cita','beauty.hair.h':'Peinado & Styling','beauty.hair.p':'Para bodas, eventos, sesiones de fotos y momentos especiales. Styling profesional con artesanía brasileña.',
+    'foot.p1':'Cuidado profundo de pies con sofisticación, precisión brasileña y un enfoque estrictamente cosmético. Más que una pedicura estándar — una experiencia de autocuidado refinada.',
+    'foot.disclaimer':'Este es un servicio cosmético y no médico. No diagnosticamos, tratamos ni prescribimos para ninguna condición médica. Los clientes con diabetes, infecciones, heridas abiertas u otras preocupaciones médicas en los pies deben consultar a un podólogo (DPM) licenciado.',
+    'private.eyebrow':'Experiencia de Belleza Privada','private.h2':'Para momentos en que la belleza requiere más privacidad.',
+    'private.p1':'Algunas experiencias de belleza requieren más que técnica. Requieren discreción, sensibilidad y un espacio donde no tenga que explicarse dos veces.',
+    'private.p2':'Las citas privadas están disponibles para clientes que prefieren o requieren una experiencia más discreta — incluyendo necesidades de privacidad religiosas o culturales, caída de cabello médica, retiro de peluca o pañuelo, apoyo de belleza afirmativa de género o cualquier razón personal.',
+    'private.p3':'Para clientes que prefieren o necesitan una experiencia más privada, estamos felices de acomodar sus necesidades con cuidado y discreción.',
+    'private.btn':'Reservar una Cita Privada',
+    'private.micro':'Puede compartir sus necesidades de privacidad en el formulario, o simplemente solicitar una cita privada y le guiaremos con discreción.',
+    'bridal.cta':'Contáctenos',
+    'band.eyebrow':'Walk-In Disponible · Extensiones con Cita',
+    'band.h2':'Uñas, cejas, cuidado de pies y Análisis Capilar aceptan walk-in. Las extensiones de cabello requieren cita previa.',
+    'band.btn':'Reserve o Venga',
+    'foot.brand.p':'Un salón boutique de salud primero en Sausalito — belleza, salud capilar, extensiones y atención privada, con elegancia y discreción.',
+    'foot.explore':'Explorar','foot.explore.exp':'Inicio','foot.explore.svc':'Servicios','foot.explore.about':'Sobre Claudia',
+    'foot.care':'Cuidados','foot.care.hair':'Análisis de Cabello y Cuero','foot.care.ext':'Extensiones de Cabello','foot.care.private':'Citas Privadas','foot.care.book':'Reservas',
+    'foot.visit':'Visita','foot.visit.p1':'Sausalito, California','foot.visit.p2':'Atendiendo Marin County y Bay Area','foot.visit.link':'Reserve su Visita →',
+    'foot.copy':'© 2026 Ipanema Beauty Bar · Claudia Poore. Todos los derechos reservados.'
+  }
+};
+
+var currentLang = 'pt';
+function setLang(lang){
+  if(!translations[lang])return;
+  currentLang=lang;
+  document.documentElement.lang=lang==='pt'?'pt-BR':lang;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){var v=translations[lang][el.getAttribute('data-i18n')];if(v!==undefined)el.textContent=v;});
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){var v=translations[lang][el.getAttribute('data-i18n-html')];if(v!==undefined)el.innerHTML=v;});
+  document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-lang')===lang);});
+  try{localStorage.setItem('ipanema_lang',lang);}catch(e){}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.lang-btn');if(b&&b.getAttribute('data-lang'))setLang(b.getAttribute('data-lang'));});
+(function(){var s;try{s=localStorage.getItem('ipanema_lang');}catch(e){}setLang(s&&translations[s]?s:'pt');})();
+
+// Preloader
+(function(){
+  var pre=document.getElementById('preloader');
+  var seen=sessionStorage.getItem('ipanema_seen');
+  var minTime=seen?300:1800;
+  var start=Date.now();
+  function reveal(){var w=Math.max(0,minTime-(Date.now()-start));setTimeout(function(){pre.classList.add('done');document.body.classList.remove('preloading');document.body.classList.add('ready');sessionStorage.setItem('ipanema_seen','1');setTimeout(function(){pre.style.display='none';},1100);},w);}
+  if(document.readyState==='complete'){reveal();}else{window.addEventListener('load',reveal);}
+  setTimeout(reveal,4000);
+})();
+
+// Header solid
+(function(){
+  var h=document.getElementById('header');
+  var hero=document.querySelector('.hero');
+  function onScroll(){var t=hero?hero.offsetHeight-80:380;h.setAttribute('data-solid',window.scrollY>t?'true':'false');}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+
+// Mobile menu
+(function(){
+  var menu=document.getElementById('mobileMenu');
+  var open=document.getElementById('menuToggle');
+  var close=document.getElementById('mmClose');
+  function setOpen(v){menu.classList.toggle('open',v);document.body.style.overflow=v?'hidden':'';}
+  open.addEventListener('click',function(){setOpen(true);});
+  close.addEventListener('click',function(){setOpen(false);});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setOpen(false);});});
+})();
+
+// Reveal
+(function(){
+  var els=document.querySelectorAll('[data-reveal]');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:0.1,rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+// Mega menu
+(function(){
+  var trigger=document.getElementById('megaTrigger')||document.querySelector('.nav-link.active[href="servicos.html"]');
+  var menu=document.getElementById('megaMenu');
+  var backdrop=document.getElementById('megaBackdrop');
+  if(!menu)return;
+  var t;
+  function open(){clearTimeout(t);menu.classList.add('open');if(backdrop)backdrop.classList.add('open');}
+  function close(){t=setTimeout(function(){menu.classList.remove('open');if(backdrop)backdrop.classList.remove('open');},160);}
+  var navLink=document.querySelector('.nav-link[href="servicos.html"]');
+  if(navLink){navLink.addEventListener('mouseenter',open);navLink.addEventListener('mouseleave',close);}
+  menu.addEventListener('mouseenter',open);menu.addEventListener('mouseleave',close);
+  if(backdrop)backdrop.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){menu.classList.remove('open');if(backdrop)backdrop.classList.remove('open');}});
+})();
+
+// Theme
+(function(){
+  var btns=document.querySelectorAll('.theme-btn');
+  var html=document.documentElement;
+  function setTheme(t){html.setAttribute('data-theme',t);btns.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===t);});try{localStorage.setItem('ib_theme',t);}catch(e){}}
+  btns.forEach(function(b){b.addEventListener('click',function(){setTheme(b.getAttribute('data-mode'));});});
+  var s;try{s=localStorage.getItem('ib_theme');}catch(e){}
+  if(s)setTheme(s);
+})();
+(function(){
+  var dot=document.createElement('div');dot.className='cursor-dot';dot.style.opacity='0';
+  document.body.appendChild(dot);
+  document.addEventListener('mousemove',function(e){dot.style.opacity='1';dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';},{passive:true});
+  document.addEventListener('mouseleave',function(){dot.style.opacity='0';});
+  document.querySelectorAll('a,button,label,[role="button"]').forEach(function(el){
+    el.addEventListener('mouseenter',function(){dot.classList.add('is-hover');});
+    el.addEventListener('mouseleave',function(){dot.classList.remove('is-hover');});
+  });
+})();
+</script>
+
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="chat-av">✦</div>
+        <div><div class="chat-hname">Ipanema Beauty Bar</div><div class="chat-hstatus" id="chatStatus">Online</div></div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-quick" id="chatQuick"></div>
+      <div class="chat-inp-row">
+        <input class="chat-inp" id="chatInp" type="text" autocomplete="off" />
+        <button class="chat-sbtn" id="chatSend"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg></button>
+      </div>
+    </div>
+    <button class="chat-toggle" id="chatToggle" aria-label="Chat">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </button>
+  </div>
+  <script>
+  (function(){
+    var CB={pt:{status:'Online agora',placeholder:'Como posso ajudar?',greeting:'Olá! Sou a assistente do Ipanema Beauty Bar. Como posso te ajudar hoje?',fallback:'Posso ajudar com dúvidas sobre serviços, extensões, agendamento, horários, localização e preços. O que você gostaria de saber?',quick:['Quanto custam as extensões?','Posso ir sem agendar?','Meu cabelo está caindo','Como faço para agendar?'],intents:[{k:['extensão','extensões','nano','emborrachada'],r:'Fazemos Extensões Nano Emborrachada — nossa especialidade! São premium, confortáveis e gentis com o cabelo natural. É necessário agendamento e Análise Capilar Gratuita antes da instalação.'},{k:['quanto custa','preço','preco','valor','custa','cobram','tabela'],r:'Os preços variam conforme o serviço. Acesse o Vagaro ou entre em contato para ver os valores. Para extensões, a Análise Capilar Gratuita é o primeiro passo — e é gratuita!'},{k:['quanto tempo','duração','duracao','sessão','sessao'],r:'Depende do serviço! Extensões levam algumas horas (por agendamento). Unhas e sobrancelhas são mais rápidos e aceitam walk-in.'},{k:['quanto dura','durabilidade','extensão dura','dura'],r:'Com cuidados adequados, as extensões Nano Emborrachada duram em média 3 a 5 meses. Orientamos sobre manutenção na consulta.'},{k:['cabelo caindo','queda','perda de cabelo','calvície','calvicie'],r:'Entendemos o quanto isso preocupa. Nossa Análise Capilar Gratuita avalia o couro cabeludo, identifica possíveis causas e orienta o próximo passo com cuidado e sem julgamento.'},{k:['cabelo fino','cabelo danificado','cabelo frágil','posso fazer extensão'],r:'Essa é exatamente a avaliação da Análise Capilar Gratuita! Claudia analisa se e quando a extensão é adequada para o seu cabelo.'},{k:['couro cabeludo','coceira','oleosidade','caspa','sensibilidade'],r:'Problemas no couro cabeludo são nossa especialidade. Claudia é tricóloga certificada e oferece Análise Capilar Gratuita para avaliar e orientar o cuidado adequado.'},{k:['walk-in','walkin','sem agendamento','posso ir','pode vir','aparecer'],r:'Sim! Unhas, sobrancelhas, análise capilar e tricologia aceitam walk-in. Extensões requerem agendamento prévio.'},{k:['agendar','agendamento','reservar','reserva','marcar'],r:'Reserve pelo Vagaro ou envie uma mensagem pelo formulário de contato. Para extensões, o agendamento é obrigatório junto à Análise Gratuita.'},{k:['coloração','coloracao','tintura','pintar','colorir'],r:'Nosso foco é saúde capilar, extensões e beleza boutique — não realizamos coloração. Podemos orientar sobre cuidados com cabelos coloridos na Análise Capilar.'},{k:['microblading','micropigmentação','micropigmentacao','tatuagem sobrancelha'],r:'Não realizamos microblading. Fazemos Design de Sobrancelhas com fio e cera. Walk-in bem-vindo!'},{k:['horário','horario','horas','aberto','funciona','sábado','domingo'],r:'Funcionamos de segunda a sábado. Domingos não atendemos. Entre em contato para confirmar horários disponíveis.'},{k:['localização','localizacao','onde','endereço','endereco','sausalito','california'],r:'Estamos em Sausalito, California — na Bay Area.'},{k:['estacionamento','parking','como chegar'],r:'Estamos em Sausalito, California. Entre em contato para informações sobre como chegar e estacionamento.'},{k:['português','portugues','idioma'],r:'Sim! Atendemos em Português, English e Español com o mesmo cuidado e qualidade.'},{k:['claudia','fundadora','tricóloga','tricologa','quem é'],r:'Claudia Poore é a fundadora — tricóloga certificada e especialista em extensões com mais de 15 anos de experiência, unindo ciência capilar e cuidado genuíno.'},{k:['privado','privada','privacidade','discreto','religioso','véu','turbante'],r:'Sim! Oferecemos consultas privadas para clientes que precisam de maior discrição — por razões religiosas, médicas, pessoais ou de identidade. Basta informar ao agendar.'},{k:['pé','pés','pe','pes','pedicure','cuidado dos pés'],r:'Oferecemos Cuidado Cosmético Avançado dos Pés — bem diferente da pedicure tradicional, mais profundo e refinado. Walk-in bem-vindo!'},{k:['unhas','manicure','gel'],r:'Sim! Fazemos unhas em gel e clássico. Walk-in bem-vindo — sem necessidade de agendamento!'},{k:['sobrancelha','sobrancelhas'],r:'Sim! Fazemos Design de Sobrancelhas. Walk-in bem-vindo!'},{k:['contato','email','whatsapp','telefone'],r:'Use o formulário na página Contato ou escreva para contact@ipanemabeautybar.com. Respondemos com atenção!'},{k:['serviço','serviços','fazem','oferecem','menu'],r:'Nossos serviços: Análise Capilar Gratuita, Extensões Nano Emborrachada, Tricologia, Unhas, Sobrancelhas, Cuidado dos Pés e Consultas Privadas. Sobre qual quer saber mais?'}]},en:{status:'Online now',placeholder:'How can I help?',greeting:"Hi! I'm the Ipanema Beauty Bar assistant. How can I help you today?",fallback:'I can help with questions about our services, hair extensions, booking, hours, location, and pricing. What would you like to know?',quick:['How much are extensions?','Can I walk in?','I have hair loss concerns','How do I book?'],intents:[{k:['extension','extensions','nano','rubberized'],r:'We specialize in Nano Rubberized Hair Extensions — premium, discreet, and gentle on natural hair. A prior appointment and Free Hair Analysis are required before installation.'},{k:['how much','price','prices','cost','pricing','charge'],r:"Prices vary by service. Visit Vagaro or contact us for details. For extensions, the Free Hair & Scalp Analysis is the first step — and it's free!"},{k:['how long does','how long do','duration','time','session'],r:'It depends! Extensions take a few hours (appointment required). Nails and brows are quicker and welcome walk-ins.'},{k:['how long last','last','durability','extensions last'],r:'With proper care, Nano Rubberized extensions last an average of 3–5 months. We guide you on maintenance during the consultation.'},{k:['hair loss','shedding','thinning','falling out','losing hair'],r:'We understand how worrying this can be. Our Free Hair & Scalp Analysis evaluates the scalp, identifies possible causes, and guides your next steps with care and without judgment.'},{k:['fine hair','damaged hair','fragile hair','can i get extensions'],r:"That's exactly what our Free Hair Analysis evaluates! Claudia assesses whether and when extensions are right for your hair."},{k:['scalp','itchy scalp','oily scalp','dandruff','scalp sensitivity'],r:'Scalp concerns are our specialty. Claudia is a certified trichologist and offers a Free Hair & Scalp Analysis to evaluate and guide proper care.'},{k:['walk-in','walkin','no appointment','can i come','drop in'],r:'Yes! Nails, brows, free hair analysis, and trichology welcome walk-ins. Extensions require a prior appointment.'},{k:['book','booking','appointment','schedule','reserve'],r:'Book via Vagaro or send a message through our contact form. For extensions, booking is required along with the Free Analysis.'},{k:['coloring','colour','color','dye','bleach','highlights'],r:"We currently focus on hair health, extensions, and boutique beauty — we don't do coloring. We can advise on caring for color-treated hair during the Analysis."},{k:['microblading','micropigmentation','brow tattoo'],r:"We don't do microblading. We offer Eyebrow Design (threading & waxing). Walk-ins welcome!"},{k:['hours','open','when','saturday','sunday','schedule'],r:"We're open Monday through Saturday. Closed Sundays. Contact us to confirm current availability."},{k:['location','where','address','sausalito','california'],r:"We're located in Sausalito, California — in the Bay Area."},{k:['parking','directions','how to get'],r:"We're in Sausalito, California. Contact us for directions and parking information."},{k:['english','language','speak','languages'],r:'Yes! We serve clients in English, Português, and Español with the same care and quality.'},{k:['claudia','founder','owner','who is'],r:'Claudia Poore is the founder — a certified trichologist and extension specialist with 15+ years of experience, combining hair science with genuine care.'},{k:['private','privacy','discreet','religious','hijab','headscarf'],r:'Yes! We offer private consultations for clients who need greater discretion — for religious, medical, personal, or identity reasons. Just let us know when booking.'},{k:['foot','feet','pedicure','foot care'],r:'We offer Advanced Cosmetic Foot Care — a refined, deeper experience quite different from a traditional pedicure. Walk-ins welcome!'},{k:['nail','nails','manicure','gel'],r:'Yes! We do nails (gel & classic). Walk-ins welcome!'},{k:['brow','brows','eyebrow'],r:'Yes! We do Eyebrow Design. Walk-ins welcome!'},{k:['contact','email','phone','whatsapp'],r:'Use the contact form on our Contact page or email contact@ipanemabeautybar.com. We respond promptly!'},{k:['service','services','offer','menu','what do you do'],r:'Our services: Free Hair & Scalp Analysis, Nano Rubberized Extensions, Trichology, Nails, Brows, Foot Care, and Private Consultations. What would you like to know more about?'}]},es:{status:'En línea ahora',placeholder:'¿Cómo puedo ayudarte?',greeting:'¡Hola! Soy la asistente de Ipanema Beauty Bar. ¿Cómo puedo ayudarte hoy?',fallback:'Puedo ayudarte con preguntas sobre servicios, extensiones de cabello, citas, horarios, ubicación y precios. ¿Qué te gustaría saber?',quick:['¿Cuánto cuestan las extensiones?','¿Puedo ir sin cita?','Tengo caída de cabello','¿Cómo reservo?'],intents:[{k:['extensión','extension','extensiones','nano','emborrachada'],r:'Nos especializamos en Extensiones Nano Emborrachada — premium, discretas, cómodas y suaves con el cabello natural. Se requiere cita previa y Análisis Capilar Gratuito antes de la instalación.'},{k:['cuánto cuesta','cuánto cuestan','precio','precios','costo','cobran'],r:'Los precios varían según el servicio. Visita Vagaro o contáctanos para ver los valores. Para extensiones, el Análisis Capilar Gratuito es el primer paso — ¡y es gratis!'},{k:['cuánto tiempo','duración','duracion','tiempo','sesión'],r:'¡Depende del servicio! Las extensiones toman algunas horas (con cita). Uñas y cejas son más rápidos y aceptan walk-in.'},{k:['cuánto duran','durabilidad','duran'],r:'Con el cuidado adecuado, las extensiones Nano Emborrachada duran en promedio 3 a 5 meses. Orientamos sobre mantenimiento en la consulta.'},{k:['caída','caida','pérdida de cabello','calvicie','pelo cae'],r:'Entendemos lo preocupante que puede ser. Nuestro Análisis Capilar Gratuito evalúa el cuero cabelludo, identifica posibles causas y orienta los próximos pasos con cuidado y sin juicio.'},{k:['cabello fino','cabello dañado','cabello frágil','puedo hacerme extensiones'],r:'¡Esa es exactamente la evaluación del Análisis Capilar Gratuito! Claudia analiza si y cuándo las extensiones son adecuadas para tu cabello.'},{k:['cuero cabelludo','picazón','caspa','oleosidad','sensibilidad cuero'],r:'Los problemas del cuero cabelludo son nuestra especialidad. Claudia es tricóloga certificada y ofrece el Análisis Capilar Gratuito para evaluar y orientar el cuidado.'},{k:['walk-in','sin cita','puedo ir','puedo venir','sin reserva'],r:'¡Sí! Uñas, cejas, análisis capilar y tricología aceptan walk-in. Las extensiones requieren cita previa.'},{k:['reservar','reserva','cita','agendar'],r:'Reserve en Vagaro o envíe un mensaje por el formulario de contacto. Para extensiones, la cita es obligatoria junto con el Análisis Gratuito.'},{k:['coloración','color','tintura','teñir','mechas'],r:'Por ahora nos enfocamos en salud capilar, extensiones y belleza boutique — no realizamos coloración. Podemos orientar sobre el cuidado del cabello teñido en el Análisis.'},{k:['microblading','micropigmentación','tatuaje cejas'],r:'No realizamos microblading. Ofrecemos Diseño de Cejas (hilo y cera). ¡Walk-in bienvenido!'},{k:['horario','horarios','abierto','cuándo','sábado','domingo'],r:'Atendemos de lunes a sábado. Los domingos no atendemos. Contáctenos para confirmar disponibilidad.'},{k:['ubicación','ubicacion','donde','dirección','sausalito','california'],r:'Estamos en Sausalito, California — en el Bay Area.'},{k:['estacionamiento','parking','cómo llegar'],r:'Estamos en Sausalito, California. Contáctenos para información sobre cómo llegar y estacionamiento.'},{k:['español','espanol','idioma','hablan'],r:'¡Sí! Atendemos en Español, English y Português con el mismo cuidado y calidad.'},{k:['claudia','fundadora','quién es'],r:'Claudia Poore es la fundadora — tricóloga certificada y especialista en extensiones con más de 15 años de experiencia, combinando ciencia capilar y cuidado genuino.'},{k:['privado','privada','privacidad','discreto','religioso','hijab','velo'],r:'¡Sí! Ofrecemos consultas privadas para quienes necesitan mayor discreción — por razones religiosas, médicas, personales o de identidad. Solo informar al reservar.'},{k:['pie','pies','pedicure','cuidado de pies'],r:'Ofrecemos Cuidado Cosmético Avanzado de Pies — una experiencia refinada y más profunda que una pedicura tradicional. ¡Walk-in bienvenido!'},{k:['uña','uñas','manicure','gel'],r:'¡Sí! Hacemos uñas (gel y clásico). ¡Walk-in bienvenido!'},{k:['ceja','cejas'],r:'¡Sí! Hacemos Diseño de Cejas. ¡Walk-in bienvenido!'},{k:['contacto','email','whatsapp','teléfono'],r:'Usa el formulario en la página Contacto o escríbenos a contact@ipanemabeautybar.com. ¡Respondemos con atención!'},{k:['servicio','servicios','ofrecen','menú','qué hacen'],r:'Nuestros servicios: Análisis Capilar Gratuito, Extensiones Nano Emborrachada, Tricología, Uñas, Cejas, Cuidado de Pies y Consultas Privadas. ¿Sobre cuál quieres saber más?'}]}};
+    var widget=document.getElementById('chatWidget');if(!widget)return;
+    var msgs=document.getElementById('chatMsgs'),quickEl=document.getElementById('chatQuick'),inp=document.getElementById('chatInp'),sendBtn=document.getElementById('chatSend'),statusEl=document.getElementById('chatStatus'),toggle=document.getElementById('chatToggle'),opened=false;
+    function getLang(){var l='pt';try{l=localStorage.getItem('ipanema_lang')||'pt';}catch(e){}return CB[l]?l:'pt';}
+    function addMsg(text,type){var m=document.createElement('div');m.className='chat-m '+type;m.textContent=text;msgs.appendChild(m);msgs.scrollTop=msgs.scrollHeight;return m;}
+    function botReply(text){var t=addMsg('···','bot');setTimeout(function(){t.textContent=text;msgs.scrollTop=msgs.scrollHeight;},680);}
+    function getReply(q){var d=CB[getLang()],lo=q.toLowerCase();for(var i=0;i<d.intents.length;i++){var it=d.intents[i];for(var j=0;j<it.k.length;j++){if(lo.indexOf(it.k[j])!==-1)return it.r;}}return d.fallback;}
+    function showQuick(){var d=CB[getLang()];quickEl.innerHTML='';d.quick.forEach(function(q){var b=document.createElement('button');b.className='chat-qbtn';b.textContent=q;b.addEventListener('click',function(){quickEl.innerHTML='';addMsg(q,'user');botReply(getReply(q));});quickEl.appendChild(b);});}
+    function openChat(){widget.classList.add('open');inp.focus();if(!opened){opened=true;var d=CB[getLang()];inp.placeholder=d.placeholder;statusEl.textContent=d.status;setTimeout(function(){botReply(d.greeting);setTimeout(showQuick,900);},150);}}
+    function closeChat(){widget.classList.remove('open');}
+    toggle.addEventListener('click',function(){widget.classList.contains('open')?closeChat():openChat();});
+    function submit(){var q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';quickEl.innerHTML='';botReply(getReply(q));}
+    sendBtn.addEventListener('click',submit);inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
+  })();
+  </script>
+</body>
+</html>
